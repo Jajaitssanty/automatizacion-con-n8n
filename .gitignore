@@ -1,0 +1,7 @@
+# Secrets — NUNCA subir al repo
+.env
+*.env
+
+# Backups y temporales
+*.sql
+*.log

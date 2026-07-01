@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoMake — Agencia de Automatizaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #E8001A;
+    --red-dark: #B30015;
+    --red-glow: rgba(232,0,26,0.22);
+    --white: #F5F2EE;
+    --black: #0A0A0A;
+    --gray-dark: #141414;
+    --gray-mid: #1E1E1E;
+    --text-muted: #777;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* NOISE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1; opacity: 0.5;
+  }
+
+  /* ───── NAV ───── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 22px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    backdrop-filter: blur(18px);
+    background: rgba(10,10,10,0.75);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px; letter-spacing: 0.18em; color: var(--white);
+  }
+  .logo span { color: var(--red); }
+
+  /* BOTÓN 1 — NAV */
+  .btn-nav {
+    background: transparent;
+    border: 1px solid rgba(232,0,26,0.5);
+    border-radius: 100px;
+    padding: 10px 26px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+    color: var(--white); text-decoration: none;
+    transition: background 0.3s, border-color 0.3s;
+   
+  }
+  .btn-nav:hover { background: var(--red); border-color: var(--red); }
+
+  /* ───── HERO ───── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 140px 60px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero-line {
+    position: absolute; background: rgba(255,255,255,0.025);
+  }
+  .hero-line.v1 { left: 33%; top: 0; bottom: 0; width: 1px; }
+  .hero-line.v2 { left: 66%; top: 0; bottom: 0; width: 1px; }
+  .hero-line.h1 { top: 50%; left: 0; right: 0; height: 1px; }
+
+  .hero-eyebrow {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.3em; color: var(--red);
+    text-transform: uppercase; margin-bottom: 28px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 36px; height: 1px; background: var(--red);
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(68px, 10vw, 155px);
+    line-height: 0.88; letter-spacing: -0.01em;
+    max-width: 880px;
+  }
+  .hero h1 .outline {
+    -webkit-text-stroke: 1.5px var(--white); color: transparent;
+  }
+  .hero h1 .red { color: var(--red); }
+
+  .hero-sub {
+    margin-top: 40px;
+    font-size: 17px; font-weight: 300; line-height: 1.75;
+    color: var(--text-muted); max-width: 460px;
+  }
+
+  /* BOTÓN 2 — HERO (el botón principal del CTA) */
+  .hero-cta { margin-top: 52px; }
+  .btn-hero {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--red); color: var(--white);
+    padding: 20px 44px; text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.09em;
+    text-transform: uppercase;
+    position: relative; overflow: hidden;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    transition: box-shadow 0.3s;
+  }
+  .btn-hero::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--red-dark); transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.77,0,0.18,1);
+  }
+  .btn-hero:hover::after { transform: translateX(0); }
+  .btn-hero span { position: relative; z-index: 1; }
+  .btn-hero:hover { box-shadow: 0 0 40px var(--red-glow); }
+
+  .hero-scroll {
+    margin-top: 60px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.25em; color: var(--text-muted);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hero-scroll::before {
+    content: ''; display: block; width: 1px; height: 40px; background: var(--text-muted);
+    animation: scroll-line 2s ease-in-out infinite;
+  }
+  @keyframes scroll-line { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+  /* ── Panel de flujo de automatización (lado derecho) ── */
+  .hero-panel {
+    position: absolute;
+    right: 60px; top: 50%;
+    transform: translateY(-50%);
+    width: 420px;
+    z-index: 3;
+  }
+  .panel-card {
+    background: rgba(20,20,20,0.85);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .panel-head-title {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .panel-dots { display: flex; gap: 6px; }
+  .panel-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .panel-dot.r { background: var(--red); }
+  .panel-dot.w { background: rgba(255,255,255,0.25); }
+  .panel-dot.g { background: rgba(255,255,255,0.12); }
+
+  .task-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    opacity: 0;
+    transform: translateX(20px);
+    animation: task-in 0.6s forwards;
+  }
+  .task-row:nth-child(1) { animation-delay: 0.3s; }
+  .task-row:nth-child(2) { animation-delay: 0.6s; }
+  .task-row:nth-child(3) { animation-delay: 0.9s; }
+  .task-row:nth-child(4) { animation-delay: 1.2s; }
+  @keyframes task-in {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .task-check {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--red); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff;
+    box-shadow: 0 0 14px var(--red-glow);
+  }
+  .task-info { flex: 1; min-width: 0; }
+  .task-name { font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 3px; }
+  .task-status {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px; letter-spacing: 0.1em; color: var(--red);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .task-status::before {
+    content: ''; width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red); animation: blink 1.5s infinite;
+  }
+  .panel-footer {
+    margin-top: 20px; padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-metric-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 34px;
+    color: var(--white); line-height: 1;
+  }
+  .panel-metric-num span { color: var(--red); }
+  .panel-metric-label {
+    font-size: 10px; letter-spacing: 0.1em; color: var(--text-muted);
+    text-transform: uppercase; text-align: right; max-width: 130px; line-height: 1.4;
+  }
+
+  /* Rotating badge */
+  .hero-badge {
+    position: absolute; right: 60px; bottom: 50px;
+    width: 110px; height: 110px;
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 50%;
+    animation: spin 22s linear infinite;
+    z-index: 4;
+  }
+  .hero-badge svg { width: 100%; height: 100%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero-badge-center {
+    position: absolute; right: 60px; bottom: 50px;
+    width: 110px; height: 110px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 12px; letter-spacing: 0.1em; color: var(--red);
+    text-align: center; line-height: 1.4; pointer-events: none;
+  }
+
+  /* ───── MARQUEE ───── */
+  .marquee-bar {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 0; overflow: hidden;
+    background: var(--gray-dark);
+  }
+  .marquee-track {
+    display: flex; gap: 48px; width: max-content;
+    animation: marquee 28s linear infinite;
+  }
+  .marquee-item {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--text-muted);
+    white-space: nowrap; display: flex; align-items: center; gap: 48px;
+  }
+  .marquee-item::after { content: '◆'; color: var(--red); font-size: 7px; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ───── SECTION COMMON ───── */
+  .section { padding: 110px 60px; }
+  .section-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.28em; color: var(--red);
+    text-transform: uppercase; margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(38px, 5vw, 68px);
+    line-height: 1; letter-spacing: 0.02em; margin-bottom: 56px;
+  }
+  .section-title .outline { -webkit-text-stroke: 1px var(--white); color: transparent; }
+
+  /* ───── PROBLEMAS ───── */
+  .problems-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .problem-card {
+    background: var(--black); padding: 44px 36px;
+    position: relative; overflow: hidden; transition: background 0.4s;
+  }
+  .problem-card:hover { background: var(--gray-dark); }
+  .problem-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 3px; height: 0; background: var(--red);
+    transition: height 0.4s cubic-bezier(0.77,0,0.18,1);
+  }
+  .problem-card:hover::before { height: 100%; }
+  .problem-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 62px;
+    line-height: 1; margin-bottom: 18px;
+    -webkit-text-stroke: 1.5px rgba(232,0,26,0.55);
+    color: transparent;
+    transition: -webkit-text-stroke 0.4s, color 0.4s;
+  }
+  .problem-card:hover .problem-num {
+    -webkit-text-stroke: 1.5px var(--red);
+    color: rgba(232,0,26,0.12);
+  }
+  .problem-title { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .problem-text { font-size: 14px; line-height: 1.75; color: var(--text-muted); }
+
+  /* ───── SOLUCIÓN ───── */
+  .solution-section {
+    padding: 110px 60px; background: var(--gray-dark); position: relative; overflow: hidden;
+  }
+  .solution-section::before {
+    content: ''; position: absolute; top: -180px; right: -180px;
+    width: 560px; height: 560px;
+    background: radial-gradient(circle, var(--red-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .solution-layout {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .solution-features { display: flex; flex-direction: column; gap: 20px; margin-top: 40px; }
+  .feature-row {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 22px; border: 1px solid rgba(255,255,255,0.06);
+    background: rgba(255,255,255,0.02); transition: all 0.3s;
+  }
+  .feature-row:hover { border-color: rgba(232,0,26,0.35); background: rgba(232,0,26,0.04); }
+  .feature-icon {
+    width: 42px; height: 42px; background: var(--red); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  }
+  .feature-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+  .feature-info p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+
+  /* Visual orbital */
+  .solution-visual {
+    position: relative; aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sol-ring {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.06);
+    animation: pulse-ring 3s ease-in-out infinite;
+  }
+  .sol-ring:nth-child(1) { width: 80%; height: 80%; }
+  .sol-ring:nth-child(2) { width: 60%; height: 60%; animation-delay: 0.6s; border-color: rgba(232,0,26,0.18); }
+  .sol-ring:nth-child(3) { width: 40%; height: 40%; animation-delay: 1.2s; }
+  @keyframes pulse-ring { 0%,100%{transform:scale(1);opacity:0.5} 50%{transform:scale(1.05);opacity:1} }
+  .sol-orbits {
+    position: absolute; inset: 0; animation: spin-slow 14s linear infinite;
+  }
+  @keyframes spin-slow { to { transform: rotate(360deg); } }
+  .orbit-dot {
+    position: absolute; width: 9px; height: 9px;
+    background: var(--red); border-radius: 50%; box-shadow: 0 0 10px var(--red);
+  }
+  .orbit-dot:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); }
+  .orbit-dot:nth-child(2) { top: 50%; right: 0; transform: translateY(-50%); }
+  .orbit-dot:nth-child(3) { bottom: 0; left: 50%; transform: translateX(-50%); }
+  .sol-core {
+    width: 150px; height: 150px; border-radius: 50%;
+    background: var(--red); z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column; gap: 2px;
+    box-shadow: 0 0 55px var(--red-glow), 0 0 110px var(--red-glow);
+  }
+  .sol-core-num { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; }
+  .sol-core-label { font-size: 10px; letter-spacing: 0.18em; opacity: 0.8; }
+
+  /* ───── PROCESO ───── */
+  .process-section { padding: 110px 60px; background: var(--black); }
+  .process-steps { display: flex; position: relative; margin-top: 56px; }
+  .process-steps::before {
+    content: ''; position: absolute; top: 30px; left: 30px; right: 30px; height: 1px;
+    background: linear-gradient(90deg, var(--red), rgba(232,0,26,0.2));
+  }
+  .process-step { flex: 1; padding: 0 20px; position: relative; padding-top: 72px; }
+  .step-num {
+    position: absolute; top: 0; left: 20px;
+    width: 60px; height: 60px;
+    background: var(--black); border: 2px solid var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--red);
+    transition: background 0.3s, color 0.3s;
+  }
+  .process-step:hover .step-num { background: var(--red); color: var(--white); }
+  .step-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .step-text { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
+
+  /* ───── BURBUJA CONTACTO (centro de página) ───── */
+  .contact-section {
+    padding: 110px 60px;
+    background: var(--gray-dark);
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .contact-section::before {
+    content: ''; position: absolute; bottom: -280px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(232,0,26,0.1) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  /* BOTÓN 3 — BURBUJA CENTRAL */
+  .contact-bubble-wrapper { position: relative; z-index: 2; margin-top: 56px; }
+  .contact-bubble {
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 20px;
+    padding: 60px 72px;
+    max-width: 620px; width: 100%;
+    position: relative; overflow: hidden;
+    transition: border-color 0.4s, box-shadow 0.4s, transform 0.4s;
+    display: block; text-decoration: none; color: inherit;
+  }
+  .contact-bubble:hover {
+    border-color: var(--red);
+    box-shadow: 0 0 70px rgba(232,0,26,0.18);
+    transform: translateY(-5px);
+  }
+  .contact-bubble::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(232,0,26,0.04) 0%, transparent 55%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .contact-bubble:hover::before { opacity: 1; }
+  .bubble-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(232,0,26,0.1); border: 1px solid rgba(232,0,26,0.28);
+    border-radius: 100px; padding: 5px 16px;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 26px;
+    font-family: 'Courier Prime', monospace;
+  }
+  .bubble-tag::before { content: '●'; font-size: 7px; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+  .bubble-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px; line-height: 1; margin-bottom: 14px; letter-spacing: 0.03em;
+  }
+  .bubble-text {
+    font-size: 15px; color: var(--text-muted); line-height: 1.75; margin-bottom: 34px;
+  }
+  .bubble-email-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--red);
+    padding: 16px 36px;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--white);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    position: relative; overflow: hidden; transition: box-shadow 0.3s;
+  }
+  .contact-bubble:hover .bubble-email-label {
+    box-shadow: 0 0 30px var(--red-glow);
+  }
+
+  /* ───── FOOTER ───── */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding: 52px 60px 32px;
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 60px; align-items: start;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 28px;
+    letter-spacing: 0.18em; margin-bottom: 12px;
+  }
+  .footer-logo span { color: var(--red); }
+  .footer-desc {
+    font-size: 13px; color: var(--text-muted); line-height: 1.8;
+    max-width: 300px; margin-bottom: 28px;
+  }
+
+  /* BOTÓN 4 — FOOTER (el pie de página que pediste) */
+  .footer-email-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(232,0,26,0.08); border: 1px solid rgba(232,0,26,0.22);
+    padding: 14px 22px; text-decoration: none; color: var(--white);
+    font-size: 13px; font-weight: 500; letter-spacing: 0.04em;
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .footer-email-link:hover { background: var(--red); border-color: var(--red); }
+  .footer-email-link .icon { font-size: 15px; }
+
+  .footer-col-title {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 20px;
+  }
+  .footer-services {
+    list-style: none; display: flex; flex-direction: column; gap: 10px;
+  }
+  .footer-services li {
+    font-size: 14px; color: var(--text-muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .footer-services li::before { content: '—'; color: var(--red); font-size: 12px; }
+
+  .footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-bottom-text { font-size: 12px; color: var(--text-muted); }
+  .footer-bottom-mail { font-size: 12px; color: var(--text-muted); letter-spacing: 0.06em; }
+
+  /* ───── PRUEBA SOCIAL / HERRAMIENTAS ───── */
+  .tools-section {
+    padding: 56px 60px;
+    background: var(--black);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    text-align: center;
+  }
+  .tools-label {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px; letter-spacing: 0.24em; color: var(--text-muted);
+    text-transform: uppercase; margin-bottom: 32px;
+  }
+  .tools-row {
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 18px;
+  }
+  .tool-chip {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 12px 22px;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 100px;
+    background: rgba(255,255,255,0.02);
+    font-size: 14px; font-weight: 500; color: var(--white);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .tool-chip:hover { border-color: rgba(232,0,26,0.4); background: rgba(232,0,26,0.05); }
+  .tool-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+
+  /* ───── FUNDADOR ───── */
+  .founder-section {
+    padding: 110px 60px; background: var(--black);
+  }
+  .founder-layout {
+    display: grid; grid-template-columns: 280px 1fr; gap: 60px; align-items: center;
+    max-width: 1000px;
+  }
+  .founder-visual {
+    aspect-ratio: 1; border-radius: 20px;
+    background: linear-gradient(150deg, var(--gray-mid) 0%, var(--black) 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 24px; position: relative; overflow: hidden;
+  }
+  .founder-visual::before {
+    content: '';
+    position: absolute; top: -50%; right: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle, var(--red-glow) 0%, transparent 55%);
+    opacity: 0.5;
+  }
+  .fv-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    position: relative; z-index: 1;
+  }
+  .fv-grid span {
+    width: 38px; height: 38px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.02);
+    display: flex; align-items: center; justify-content: center;
+    animation: fv-blink 3s infinite;
+  }
+  .fv-grid span:nth-child(2) { animation-delay: 0.3s; }
+  .fv-grid span:nth-child(4) { animation-delay: 0.9s; }
+  .fv-grid span:nth-child(6) { animation-delay: 1.2s; }
+  .fv-grid span:nth-child(8) { animation-delay: 0.6s; }
+  @keyframes fv-blink {
+    0%, 100% { border-color: rgba(255,255,255,0.1); }
+    50% { border-color: rgba(232,0,26,0.4); }
+  }
+  .fv-core {
+    background: var(--red) !important;
+    border-color: var(--red) !important;
+    color: #fff; font-family: 'Courier Prime', monospace;
+    font-size: 16px; font-weight: 700;
+    box-shadow: 0 0 24px var(--red-glow);
+    animation: none !important;
+  }
+  .fv-label {
+    position: relative; z-index: 1;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px; letter-spacing: 0.2em; color: var(--text-muted);
+  }
+  .founder-quote {
+    font-size: 22px; font-weight: 300; line-height: 1.6;
+    margin-bottom: 28px; color: var(--white);
+  }
+  .founder-quote .hl { color: var(--red); font-weight: 500; }
+  .founder-name { font-size: 16px; font-weight: 600; }
+  .founder-role { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  /* ───── DIAGNÓSTICO GRATIS (banner) ───── */
+  .diagnostic-banner {
+    margin: 0 60px; padding: 48px 56px;
+    background: linear-gradient(120deg, var(--red) 0%, var(--red-dark) 100%);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 40px; flex-wrap: wrap;
+    position: relative; overflow: hidden;
+  }
+  .diagnostic-banner::before {
+    content: ''; position: absolute; top: -60%; right: -10%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 65%);
+  }
+  .diagnostic-info { position: relative; z-index: 1; max-width: 560px; }
+  .diagnostic-tag {
+    font-family: 'Courier Prime', monospace; font-size: 11px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    opacity: 0.85; margin-bottom: 12px;
+  }
+  .diagnostic-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 40px;
+    line-height: 1; margin-bottom: 12px; letter-spacing: 0.02em;
+  }
+  .diagnostic-text { font-size: 15px; line-height: 1.6; opacity: 0.92; }
+  .diagnostic-btn {
+    position: relative; z-index: 1;
+    background: var(--black); color: var(--white);
+    padding: 20px 40px; text-decoration: none;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: transform 0.3s, box-shadow 0.3s; white-space: nowrap;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+  }
+  .diagnostic-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(0,0,0,0.3); }
+
+  /* ───── PRECIOS ───── */
+  .pricing-section { padding: 110px 60px; background: var(--gray-dark); scroll-margin-top: 20px; }
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px;
+  }
+  .price-card {
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    padding: 40px 34px;
+    display: flex; flex-direction: column;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+  }
+  .price-card:hover { transform: translateY(-6px); border-color: rgba(232,0,26,0.3); }
+  .price-card.featured {
+    border-color: var(--red);
+    box-shadow: 0 0 50px rgba(232,0,26,0.12);
+  }
+  .price-badge {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--red); color: var(--white);
+    font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 100px; white-space: nowrap;
+    font-family: 'Courier Prime', monospace;
+  }
+  .price-name {
+    font-family: 'Bebas Neue', sans-serif; font-size: 26px;
+    letter-spacing: 0.05em; margin-bottom: 8px;
+  }
+  .price-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 24px; min-height: 44px; }
+  .price-amount {
+    font-family: 'Bebas Neue', sans-serif; font-size: 46px;
+    color: var(--red); line-height: 1; margin-bottom: 4px;
+  }
+  .price-amount .currency { font-size: 24px; vertical-align: super; }
+  .price-amount .currency { font-size: 28px; margin-right: 2px; }
+  .price-period { font-size: 12px; color: var(--text-muted); margin-bottom: 28px; letter-spacing: 0.05em; }
+  .price-from {
+    font-size: 12px; color: var(--text-muted); letter-spacing: 0.12em;
+    text-transform: uppercase; margin-bottom: 4px; font-weight: 500;
+  }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; flex: 1; }
+  .price-features li { font-size: 14px; color: var(--white); display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+  .price-features li::before { content: '✓'; color: var(--red); font-weight: 700; flex-shrink: 0; }
+  .price-features li.diag {
+    color: var(--red); font-weight: 600;
+    border-top: 1px solid rgba(232,0,26,0.2);
+    padding-top: 12px; margin-top: 2px;
+  }
+  .price-features li.diag::before { content: '★'; }
+  .price-btn {
+    text-align: center; padding: 15px; text-decoration: none;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    border: 1px solid var(--red); color: var(--white);
+    transition: background 0.3s;
+  }
+  .price-btn:hover { background: var(--red); }
+  .price-btn.solid { background: var(--red); }
+  .price-btn.solid:hover { background: var(--red-dark); }
+  .pricing-help {
+    margin-top: 40px;
+    background: linear-gradient(120deg, rgba(232,0,26,0.1) 0%, var(--gray-dark) 70%);
+    border: 1px solid rgba(232,0,26,0.3);
+    border-radius: 16px;
+    padding: 32px 40px;
+    display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  }
+  .pricing-help-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--red); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Bebas Neue', sans-serif; font-size: 34px;
+    flex-shrink: 0; box-shadow: 0 0 28px var(--red-glow);
+  }
+  .pricing-help-text { flex: 1; min-width: 240px; }
+  .pricing-help-title { font-size: 19px; font-weight: 600; color: var(--white); margin-bottom: 6px; line-height: 1.3; }
+  .pricing-help-desc { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .pricing-help-btn {
+    background: var(--red); color: var(--white); text-decoration: none;
+    padding: 18px 34px; white-space: nowrap; flex-shrink: 0;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: background 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .pricing-help-btn:hover { background: var(--red-dark); }
+
+  /* ───── FAQ ───── */
+  .faq-section { padding: 110px 60px; background: var(--black); }
+  .faq-list { max-width: 820px; margin-top: 48px; }
+  .faq-item {
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .faq-q {
+    width: 100%; text-align: left; background: none; border: none;
+    padding: 26px 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 17px; font-weight: 500; color: var(--white);
+    transition: color 0.3s;
+  }
+  .faq-q:hover { color: var(--red); }
+  .faq-icon {
+    flex-shrink: 0; width: 28px; height: 28px;
+    border: 1px solid rgba(232,0,26,0.5); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red); font-size: 18px; transition: transform 0.3s, background 0.3s;
+  }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: var(--red); color: var(--white); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+  }
+  .faq-item.open .faq-a { max-height: 300px; padding-bottom: 26px; }
+  .faq-a p { font-size: 15px; line-height: 1.75; color: var(--text-muted); }
+
+  /* ───── WHATSAPP FLOTANTE ───── */
+  .wa-float {
+    position: fixed; bottom: 28px; right: 28px; z-index: 200;
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #25D366; border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    transition: transform 0.3s;
+    animation: wa-pulse 2.5s infinite;
+  }
+  .wa-float:hover { transform: scale(1.1); }
+  .wa-float svg { width: 32px; height: 32px; }
+  .price-float {
+    position: fixed; bottom: 100px; right: 28px; z-index: 200;
+    background: var(--red); border: none; border-radius: 50px;
+    padding: 10px 18px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 24px rgba(232,0,26,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: price-pulse 2.5s infinite;
+    text-decoration: none;
+  }
+  .price-float:hover { transform: scale(1.05); box-shadow: 0 12px 32px rgba(232,0,26,0.5); }
+  .price-float span { font-size: 13px; font-weight: 700; color: var(--white); letter-spacing: 0.04em; white-space: nowrap; }
+  @keyframes price-pulse {
+    0% { box-shadow: 0 8px 24px rgba(232,0,26,0.4), 0 0 0 0 rgba(232,0,26,0.4); }
+    70% { box-shadow: 0 8px 24px rgba(232,0,26,0.4), 0 0 0 12px rgba(232,0,26,0); }
+    100% { box-shadow: 0 8px 24px rgba(232,0,26,0.4), 0 0 0 0 rgba(232,0,26,0); }
+  }
+  @keyframes wa-pulse {
+    0% { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 0 rgba(37,211,102,0.5); }
+    70% { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 16px rgba(37,211,102,0); }
+    100% { box-shadow: 0 8px 24px rgba(0,0,0,0.35), 0 0 0 0 rgba(37,211,102,0); }
+  }
+
+  /* ───── CONFIANZA / COMPROMISO ───── */
+  .testimonials-section { padding: 110px 60px; background: var(--black); }
+  .testi-intro {
+    color: var(--text-muted); font-size: 16px; max-width: 620px;
+    line-height: 1.8; margin-bottom: 12px;
+  }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 48px;
+  }
+  .testi-card {
+    background: var(--gray-dark);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px; padding: 38px 32px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testi-card:hover { border-color: rgba(232,0,26,0.35); transform: translateY(-5px); }
+  .trust-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: rgba(232,0,26,0.1); border: 1px solid rgba(232,0,26,0.3);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--red); font-size: 18px; margin-bottom: 4px;
+  }
+  .trust-title { font-size: 18px; font-weight: 600; color: var(--white); }
+  .trust-text { font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+  .trust-cta {
+    margin-top: 28px;
+    background: linear-gradient(120deg, rgba(232,0,26,0.1) 0%, var(--gray-dark) 65%);
+    border: 1px solid rgba(232,0,26,0.3);
+    border-radius: 16px; padding: 36px 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 32px; flex-wrap: wrap;
+  }
+  .trust-cta-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 30px;
+    letter-spacing: 0.02em; margin-bottom: 8px;
+  }
+  .trust-cta-text { font-size: 14px; color: var(--text-muted); line-height: 1.7; max-width: 520px; }
+  .trust-cta-btn {
+    background: var(--red); color: var(--white); text-decoration: none;
+    padding: 18px 32px; white-space: nowrap;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    transition: background 0.3s; flex-shrink: 0;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .trust-cta-btn:hover { background: var(--red-dark); }
+
+  /* ───── REVEAL ───── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1), transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ───── RESPONSIVE ───── */
+  @media (max-width: 1300px) and (min-width: 1025px) {
+    .hero-panel { width: 340px; right: 40px; }
+    .panel-card { padding: 22px; }
+  }
+  @media (max-width: 1024px) {
+    nav { padding: 18px 28px; }
+    .hero, .section, .solution-section, .process-section, .contact-section { padding: 90px 28px 70px; }
+    footer { padding: 44px 28px 28px; }
+    .problems-grid { grid-template-columns: 1fr; }
+    .solution-layout { grid-template-columns: 1fr; }
+    .solution-visual { display: none; }
+    .process-steps { flex-direction: column; gap: 36px; }
+    .process-steps::before { display: none; }
+    .process-step { padding-top: 0; padding-left: 80px; }
+    .step-num { top: 0; left: 0; }
+    footer { grid-template-columns: 1fr; gap: 36px; }
+    .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+    .contact-bubble { padding: 40px 28px; }
+    .hero-badge, .hero-badge-center { display: none; }
+    .hero-panel { display: none; }
+
+    .tools-section, .founder-section, .pricing-section, .faq-section { padding: 70px 28px; }
+    .pricing-help { flex-direction: column; align-items: flex-start; text-align: left; padding: 28px 24px; }
+    .pricing-help-btn { width: 100%; text-align: center; }
+    .testimonials-section { padding: 70px 28px; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .trust-cta { flex-direction: column; align-items: flex-start; padding: 32px 28px; }
+    .trust-cta-btn { width: 100%; text-align: center; }
+    .founder-layout { grid-template-columns: 1fr; gap: 32px; max-width: 420px; }
+    .founder-visual { max-width: 220px; }
+    .diagnostic-banner { margin: 0 28px; padding: 36px 28px; flex-direction: column; align-items: flex-start; text-align: left; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .price-card.featured { order: -1; }
+    .wa-float { bottom: 20px; right: 20px; width: 54px; height: 54px; }
+    .wa-float svg { width: 28px; height: 28px; }
+    .price-float { bottom: 86px; right: 20px; padding: 8px 14px; }
+    .price-float span { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="logo">AUTO<span>MAKE</span></div>
+  <!-- BOTÓN 1: Nav -->
+  <a class="btn-nav" onclick="openWhatsApp()">Contactar ahora →</a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-line v1"></div>
+  <div class="hero-line v2"></div>
+  <div class="hero-line h1"></div>
+
+  <div class="hero-eyebrow">Agencia de Automatizaciones</div>
+
+  <h1 class="reveal">
+    TU NEGOCIO<br>
+    <span class="outline">SIN</span><br>
+    <span class="red">LÍMITES</span>
+  </h1>
+
+  <p class="hero-sub reveal reveal-delay-1">
+    Diseñamos sistemas de automatización que se encargan de las tareas repetitivas para que tú y tu equipo puedan enfocarse en lo que realmente importa: atender bien y hacer crecer el negocio.
+  </p>
+
+
+  <div class="hero-scroll reveal reveal-delay-3">Desliza para explorar</div>
+
+  <!-- Panel de flujo de automatización -->
+  <div class="hero-panel">
+    <div class="panel-card">
+      <div class="panel-head">
+        <span class="panel-head-title">Flujo en ejecución</span>
+        <div class="panel-dots">
+          <span class="panel-dot r"></span>
+          <span class="panel-dot w"></span>
+          <span class="panel-dot g"></span>
+        </div>
+      </div>
+
+      <div class="task-row">
+        <div class="task-check">✓</div>
+        <div class="task-info">
+          <div class="task-name">Respuesta a clientes</div>
+          <div class="task-status">Automatizado con IA</div>
+        </div>
+      </div>
+      <div class="task-row">
+        <div class="task-check">✓</div>
+        <div class="task-info">
+          <div class="task-name">Seguimiento de clientes</div>
+          <div class="task-status">Automatizado con IA</div>
+        </div>
+      </div>
+      <div class="task-row">
+        <div class="task-check">✓</div>
+        <div class="task-info">
+          <div class="task-name">Generación de reportes</div>
+          <div class="task-status">Automatizado con IA</div>
+        </div>
+      </div>
+      <div class="task-row">
+        <div class="task-check">✓</div>
+        <div class="task-info">
+          <div class="task-name">Sincronización de datos</div>
+          <div class="task-status">Automatizado con IA</div>
+        </div>
+      </div>
+
+      <div class="panel-footer">
+        <div class="panel-metric-num">24<span>/7</span></div>
+        <div class="panel-metric-label">Operando sin descanso</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-badge">
+    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs><path id="cp" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"/></defs>
+      <text fill="#666" font-size="10.5" font-family="Courier Prime" letter-spacing="7.2">
+        <textPath href="#cp">AUTOMATIZACIÓN · INNOVACIÓN · EFICIENCIA ·</textPath>
+      </text>
+    </svg>
+  </div>
+  <div class="hero-badge-center">AUTO<br>MAKE</div>
+</section>
+
+<!-- ═══ MARQUEE ═══ -->
+<div class="marquee-bar">
+  <div class="marquee-track">
+    <div class="marquee-item">Automatización de Procesos</div>
+    <div class="marquee-item">CRM Inteligente</div>
+    <div class="marquee-item">Flujos de Email Marketing</div>
+    <div class="marquee-item">Integración de Sistemas</div>
+    <div class="marquee-item">IA Aplicada</div>
+    <div class="marquee-item">Asistentes Virtuales Avanzados (chatbots)</div>
+    <div class="marquee-item">Reportes Automáticos</div>
+    <div class="marquee-item">Automatización de Procesos</div>
+    <div class="marquee-item">CRM Inteligente</div>
+    <div class="marquee-item">Flujos de Email Marketing</div>
+    <div class="marquee-item">Integración de Sistemas</div>
+    <div class="marquee-item">IA Aplicada</div>
+    <div class="marquee-item">Asistentes Virtuales Avanzados (chatbots)</div>
+    <div class="marquee-item">Reportes Automáticos</div>
+  </div>
+</div>
+
+<!-- ═══ HERRAMIENTAS / PRUEBA SOCIAL ═══ -->
+<section class="tools-section">
+  <div class="tools-label reveal">Construimos con las mejores tecnologías del mercado</div>
+  <div class="tools-row reveal reveal-delay-1">
+    <div class="tool-chip"><span class="dot"></span>OpenAI</div>
+    <div class="tool-chip"><span class="dot"></span>Claude</div>
+    <div class="tool-chip"><span class="dot"></span>Make</div>
+    <div class="tool-chip"><span class="dot"></span>n8n</div>
+    <div class="tool-chip"><span class="dot"></span>Google Workspace</div>
+    <div class="tool-chip"><span class="dot"></span>Vultr</div>
+    <div class="tool-chip"><span class="dot"></span>PostgresSQL</div>
+  </div>
+</section>
+
+<!-- ═══ PROBLEMAS ═══ -->
+<section class="section">
+  <div class="section-label">El Problema</div>
+  <h2 class="section-title reveal">¿TE IDENTIFICAS<br>CON <span class="outline">ALGUNO</span> DE ESTOS?</h2>
+  <div class="problems-grid">
+    <div class="problem-card reveal">
+      <div class="problem-num">01</div>
+      <h3 class="problem-title">Tareas que devoran tu tiempo</h3>
+      <p class="problem-text">Tu negocio pierde horas valiosas en procesos manuales que se pueden automatizar. Tiempo que no vuelve y que debería invertirse en atender clientes y crecer.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-1">
+      <div class="problem-num">02</div>
+      <h3 class="problem-title">Errores humanos costosos</h3>
+      <p class="problem-text">Los procesos manuales generan inconsistencias que afectan la calidad de tu servicio y cuestan dinero real con cada fallo.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-2">
+      <div class="problem-num">03</div>
+      <h3 class="problem-title">Sistemas que no se hablan</h3>
+      <p class="problem-text">Tus herramientas trabajan en silos. Sin integración, pierdes datos, pierdes oportunidades y tu equipo duplica esfuerzos constantemente.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-3">
+      <div class="problem-num">04</div>
+      <h3 class="problem-title">Imposible crecer sin colapsar</h3>
+      <p class="problem-text">Cada vez que creces, las tareas administrativas crecen igual. La automatización te permite atender más clientes sin que la operación se te salga de las manos.</p>
+    </div>
+    <div class="problem-card reveal reveal-delay-4">
+      <div class="problem-num">05</div>
+      <h3 class="problem-title">Clientes que se enfrían</h3>
+      <p class="problem-text">Sin seguimiento automático, los leads se pierden. Sin nurturing, los prospectos olvidan que exististe antes de comprar.</p>
+    </div>
+    <div class="problem-card reveal">
+      <div class="problem-num">06</div>
+      <h3 class="problem-title">Decisiones sin datos claros</h3>
+      <p class="problem-text">Tomar decisiones sin información en tiempo real es adivinar. La automatización pone los números frente a ti cuando los necesitas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SOLUCIÓN ═══ -->
+<section class="solution-section">
+  <div class="solution-layout">
+    <div>
+      <div class="section-label">La Solución</div>
+      <h2 class="section-title reveal">AUTOMATIZA.<br><span class="outline">LIBERA.</span><br>CRECE.</h2>
+      <p style="color:var(--text-muted);font-size:16px;line-height:1.8;margin-bottom:36px;" class="reveal">
+        En AutoMake diseñamos, construimos e implementamos sistemas de automatización a medida que transforman la forma en que opera tu negocio.
+      </p>
+      <div class="solution-features">
+        <div class="feature-row reveal">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-info">
+            <h4>Automatización de Flujos de Trabajo</h4>
+            <p>Convertimos tus procesos manuales en flujos automáticos que funcionan 24/7 sin supervisión.</p>
+          </div>
+        </div>
+        <div class="feature-row reveal reveal-delay-1">
+          <div class="feature-icon">🔗</div>
+          <div class="feature-info">
+            <h4>Integración de Sistemas</h4>
+            <p>Conectamos todas tus herramientas para que trabajen como un solo ecosistema inteligente.</p>
+          </div>
+        </div>
+        <div class="feature-row reveal reveal-delay-2">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-info">
+            <h4>IA & Asistentes Virtuales Personalizados (chatbots)</h4>
+            <p>Implementamos inteligencia artificial aplicada directamente a los problemas reales de tu negocio.</p>
+          </div>
+        </div>
+        <div class="feature-row reveal reveal-delay-3">
+          <div class="feature-icon">📊</div>
+          <div class="feature-info">
+            <h4>Dashboards y Reportes Automáticos</h4>
+            <p>Toma decisiones con datos en tiempo real sin que nadie tenga que preparar reportes manualmente.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="solution-visual">
+      <div class="sol-ring"></div>
+      <div class="sol-ring"></div>
+      <div class="sol-ring"></div>
+      <div class="sol-orbits">
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot"></div>
+        <div class="orbit-dot"></div>
+      </div>
+      <div class="sol-core">
+        <div class="sol-core-num">∞</div>
+        <div class="sol-core-label">POTENCIAL</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROCESO ═══ -->
+<section class="process-section" id="proceso">
+  <div class="section-label">Cómo Trabajamos</div>
+  <h2 class="section-title reveal">EL PROCESO<br><span class="outline">AUTOMAKE</span></h2>
+  <div class="process-steps">
+    <div class="process-step reveal">
+      <div class="step-num">1</div>
+      <h3 class="step-title">Diagnóstico</h3>
+      <p class="step-text">Analizamos tu operación, identificamos los cuellos de botella y mapeamos qué procesos generan más valor al automatizarse.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-1">
+      <div class="step-num">2</div>
+      <h3 class="step-title">Diseño a Medida</h3>
+      <p class="step-text">No vendemos soluciones genéricas. Cada automatización está diseñada específicamente para tu operación y objetivos.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-2">
+      <div class="step-num">3</div>
+      <h3 class="step-title">Implementación</h3>
+      <p class="step-text">Construimos y desplegamos en fases. Empiezas a ver resultados reales en semanas, no en meses.</p>
+    </div>
+    <div class="process-step reveal reveal-delay-3">
+      <div class="step-num">4</div>
+      <h3 class="step-title">Optimización</h3>
+      <p class="step-text">Medimos, aprendemos y mejoramos. Tus automatizaciones evolucionan junto con tu negocio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FUNDADOR ═══ -->
+<section class="founder-section">
+  <div class="section-label">Quién está detrás</div>
+  <h2 class="section-title reveal">UN ALIADO<br>TÉCNICO <span class="outline">REAL</span></h2>
+  <div class="founder-layout">
+    <div class="founder-visual reveal">
+      <div class="fv-grid">
+        <span></span><span></span><span></span>
+        <span></span><span class="fv-core">{ }</span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div class="fv-label">SISTEMA · AUTOMAKE</div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <p class="founder-quote">
+        AutoMake nació de una idea clara: las herramientas de <span class="hl">inteligencia artificial</span> más potentes ya existen, pero la mayoría de negocios no las aprovecha. <span class="hl">Yo me encargo de hacer que trabajen para ti.</span>
+      </p>
+      <p style="font-size:15px;color:var(--text-muted);line-height:1.75;margin-bottom:24px;">
+        Como estudiante de Ingeniería Informática, estoy al día con lo último en IA y automatización. Eso se traduce en trato cercano, soluciones actuales y precios justos. Cada proyecto lo construyo y lo mantengo personalmente.
+      </p>
+      <div class="founder-name">Fundador de AutoMake</div>
+      <div class="founder-role">Estudiante de Ingeniería Informática</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DIAGNÓSTICO GRATIS ═══ -->
+<div class="diagnostic-banner reveal">
+  <div class="diagnostic-info">
+    <div class="diagnostic-tag">100% gratuito · Sin compromiso</div>
+    <div class="diagnostic-title">DIAGNÓSTICO GRATUITO DE AUTOMATIZACIÓN</div>
+    <div class="diagnostic-text">Analizamos tu negocio y te decimos exactamente qué procesos puedes automatizar, cuánto tiempo y dinero podrías ahorrar. Sin costo y sin obligación de contratar.</div>
+  </div>
+  <a class="diagnostic-btn" onclick="openWhatsApp()">
+    <span>💬</span> Solicitar diagnóstico
+  </a>
+</div>
+
+<!-- ═══ PRECIOS ═══ -->
+<section class="pricing-section" id="precios">
+  <div class="section-label">Planes Mensuales</div>
+  <h2 class="section-title reveal">ASISTENTES VIRTUALES (CHATBOTS) Y <span class="outline">AUTOMATIZACIONES</span><br>CON SOPORTE INCLUIDO</h2>
+  <p class="reveal" style="color:var(--text-muted);font-size:16px;max-width:560px;line-height:1.8;">
+    Un pago mensual que incluye tus asistentes virtuales (chatbots) y automatizaciones funcionando, con soporte continuo. Nosotros los construimos, los mantenemos y los mejoramos cuando hace falta. Sin sorpresas.
+  </p>
+
+  <div class="reveal" style="margin:28px auto 40px;max-width:600px;background:rgba(232,0,26,0.07);border:1px solid rgba(232,0,26,0.25);border-radius:12px;padding:18px 24px;display:flex;gap:14px;align-items:flex-start;">
+    <span style="font-size:20px;flex-shrink:0;">💡</span>
+    <p style="font-size:13px;color:var(--text-muted);line-height:1.7;">
+      <strong style="color:var(--white);">¿Por qué cobramos en dólares?</strong><br>
+      Las herramientas de inteligencia artificial e infraestructura que usamos operan en dólares. Para ofrecerte un precio estable sin ajustes sorpresa, trabajamos en USD.<br>
+      <strong style="color:var(--white);">Tú pagas en Colombia, sin conversiones ni costos internacionales.</strong> Simplemente consultas el precio en pesos al TRM del día de tu pago — Nequi, transferencia bancaria o el medio que prefieras.
+    </p>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="price-card reveal">
+      <div class="price-name">ESENCIAL</div>
+      <div class="price-desc">Responde por ti. Deja de perder tiempo contestando siempre lo mismo.</div>
+      <div class="price-from">Desde</div>
+      <div class="price-amount"><span class="currency">$</span>74.99</div>
+      <div class="price-period">USD / mes</div>
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-top:6px;margin-bottom:0;">Aproximadamente $259.900 pesos colombianos al mes</div>
+      <ul class="price-features">
+        <li>Asistente Virtual (chatbot) que responde dudas y preguntas frecuentes</li>
+        <li>Atención automática en tu canal principal (WhatsApp o web)</li>
+        <li>Soporte y mantenimiento incluido</li>
+        <li>Ajustes cuando los necesites</li>
+        <li class="diag">Diagnóstico gratuito incluido</li>
+        <li class="diag">21 días de prueba gratis, sin compromiso</li>
+      </ul>
+      <a class="price-btn" onclick="openWhatsApp()">Empezar gratis</a>
+    </div>
+
+    <div class="price-card featured reveal reveal-delay-1">
+      <div class="price-badge">Recomendado</div>
+      <div class="price-name">PROFESIONAL</div>
+      <div class="price-desc">Responde, agenda y trabaja por ti. Atención y procesos en piloto automático.</div>
+      <div class="price-from">Desde</div>
+      <div class="price-amount"><span class="currency">$</span>89.99</div>
+      <div class="price-period">USD / mes</div>
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-top:6px;margin-bottom:0;">Aproximadamente $309.900 pesos colombianos al mes</div>
+      <ul class="price-features">
+        <li>Todo lo del plan Esencial</li>
+        <li>Agendamiento de citas o reservas automático</li>
+        <li>Una automatización de un proceso de tu negocio</li>
+        <li>Soporte prioritario incluido</li>
+        <li class="diag">Diagnóstico gratuito incluido</li>
+        <li class="diag">21 días de prueba gratis, sin compromiso</li>
+      </ul>
+      <a class="price-btn solid" onclick="openWhatsApp()">Empezar gratis</a>
+    </div>
+
+    <div class="price-card reveal reveal-delay-2">
+      <div class="price-name">PERSONALIZADO</div>
+      <div class="price-desc">A tu medida. Automatiza toda tu operación, sin límites.</div>
+      <div class="price-from" style="visibility:hidden;">—</div>
+      <div class="price-amount">A medida</div>
+      <div class="price-period">Cotización mensual según tu caso</div>
+      <ul class="price-features">
+        <li>Todo lo del plan Profesional</li>
+        <li>Procesos y automatizaciones a medida, sin límites</li>
+        <li>Soluciones específicas para tu negocio</li>
+        <li>Soporte dedicado y acompañamiento</li>
+        <li class="diag">Diagnóstico gratuito incluido</li>
+        <li class="diag">21 días de prueba gratis, sin compromiso</li>
+      </ul>
+      <a class="price-btn" onclick="openWhatsApp()">Hablemos</a>
+    </div>
+  </div>
+  <div class="pricing-help reveal">
+    <div class="pricing-help-icon">?</div>
+    <div class="pricing-help-text">
+      <h3 class="pricing-help-title">¿No sabes en cuál de estos planes encaja tu negocio?</h3>
+      <p class="pricing-help-desc">No te preocupes. Agenda un diagnóstico gratuito y juntos definimos la opción ideal para ti, sin compromiso.</p>
+    </div>
+    <a class="pricing-help-btn" onclick="openWhatsApp()">Agendar diagnóstico gratuito</a>
+  </div>
+</section>
+
+<!-- ═══ COMPROMISO / CONFIANZA ═══ -->
+<section class="testimonials-section">
+  <div class="section-label">Por qué confiar en AutoMake</div>
+  <h2 class="section-title reveal">NUEVOS, PERO<br><span class="outline">SERIOS</span></h2>
+  <p class="testi-intro reveal">
+    AutoMake es un proyecto joven, y lo decimos con transparencia. Lo que no es nuevo es nuestro compromiso: trabajamos con estándares profesionales y nos jugamos cada proyecto como si fuera el más importante, porque para nosotros lo es.
+  </p>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="trust-icon">◆</div>
+      <h3 class="trust-title">Empiezas sin riesgo</h3>
+      <p class="trust-text">Todo arranca con un diagnóstico gratuito y 21 días de prueba completamente gratis. Sin tarjeta, sin letra pequeña, sin compromiso. Antes de pagar nada, ya estás viendo resultados.</p>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="trust-icon">◆</div>
+      <h3 class="trust-title">Atención directa y cercana</h3>
+      <p class="trust-text">No eres un número en una agencia grande. Tratas directamente con quien construye y mantiene tus soluciones, con respuestas rápidas y trato personal.</p>
+    </div>
+
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="trust-icon">◆</div>
+      <h3 class="trust-title">Tecnología profesional</h3>
+      <p class="trust-text">Construimos sobre las mismas herramientas de IA y automatización que usan las grandes empresas. Soluciones sólidas, no improvisadas.</p>
+    </div>
+  </div>
+
+  <div class="trust-cta reveal">
+    <div>
+      <div class="trust-cta-title">SÉ UNO DE NUESTROS PRIMEROS CLIENTES</div>
+      <p class="trust-cta-text">Estás a tiempo de empezar con condiciones inmejorables y atención completamente dedicada. Hablemos sin compromiso.</p>
+    </div>
+    <a class="trust-cta-btn" onclick="openWhatsApp()">Solicitar diagnóstico gratuito</a>
+  </div>
+</section>
+
+<!-- ═══ BURBUJA CONTACTO (mitad de página) ═══ -->
+<section class="contact-section">
+  <div class="section-label">Contacto</div>
+  <h2 class="section-title reveal">¿LISTO PARA DAR<br>EL <span class="outline">SIGUIENTE</span> PASO?</h2>
+  <p class="reveal" style="color:var(--text-muted);font-size:16px;max-width:460px;text-align:center;line-height:1.8;">
+    Cuéntanos tu desafío. Sin compromisos, sin tecnicismos innecesarios. Solo una conversación que puede cambiar cómo opera tu negocio.
+  </p>
+
+  <!-- BOTÓN 3: Burbuja central -->
+  <div class="contact-bubble-wrapper reveal">
+    <a class="contact-bubble" onclick="openWhatsApp()">
+      <div class="bubble-tag">Respuesta rápida</div>
+      <h3 class="bubble-title">HABLEMOS DE TU NEGOCIO</h3>
+      <p class="bubble-text">Escríbenos por WhatsApp y te respondemos hoy mismo. Cuéntanos en qué parte de tu operación quieres ganar tiempo y ahorrar dinero.</p>
+      <div class="bubble-email-label">
+        <span>💬</span>
+        <span>Escribir por WhatsApp</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section class="faq-section">
+  <div class="section-label">Preguntas Frecuentes</div>
+  <h2 class="section-title reveal">RESOLVEMOS TUS<br><span class="outline">DUDAS</span></h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <button class="faq-q">¿Necesito conocimientos técnicos para trabajar con ustedes? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Para nada. Tú me cuentas qué tareas te quitan tiempo y yo me encargo de toda la parte técnica. Te entrego la automatización funcionando y te explico de forma sencilla cómo usarla.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">¿Cuánto tiempo tarda implementar una automatización? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Depende del proyecto, pero la mayoría de automatizaciones del plan Arranque están listas en pocos días. Proyectos más grandes se entregan por fases para que empieces a ver resultados pronto, no en meses.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">¿Cómo me ahorra dinero la automatización? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Liberando horas que hoy se van en responder siempre las mismas preguntas, agendar citas manualmente o hacer seguimientos uno a uno. Ese tiempo lo recuperas para enfocarte en dar un mejor servicio. Con el plan mensual, el valor que obtienes suele superar con creces lo que inviertes.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">¿Qué pasa si no sé qué automatizar? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Justo para eso existe el diagnóstico gratuito. Analizamos tu operación juntos y te muestro exactamente qué procesos conviene automatizar primero y cuánto podrías ahorrar. Sin compromiso de contratar.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">¿Por qué es un pago mensual y no único? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Porque una automatización no es "instalar y olvidar": las herramientas cambian, tu negocio evoluciona y a veces hay que ajustar cosas. El plan mensual incluye que tus automatizaciones sigan funcionando, con soporte y mejoras cuando se necesiten. Tú te despreocupas y yo me encargo de que todo siga corriendo.</p></div>
+    </div>
+    <div class="faq-item">
+      <button class="faq-q">¿Trabajas con negocios pequeños? <span class="faq-icon">+</span></button>
+      <div class="faq-a"><p>Sí. De hecho, los negocios pequeños y medianos son los que más ganan automatizando, porque liberan tiempo valioso que hoy se pierde en tareas manuales. Hay un plan pensado para cada tamaño.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo">AUTO<span>MAKE</span></div>
+    <p class="footer-desc">Agencia especializada en automatizaciones inteligentes para negocios que quieren crecer sin límites operativos.</p>
+    <!-- Correo como canal alternativo -->
+    <div class="footer-email-link" onclick="openMail()">
+      <span class="icon">✉</span>
+      <span>automakeventas@gmail.com</span>
+    </div>
+  </div>
+
+  <div class="footer-right">
+    <div class="footer-col-title">Servicios</div>
+    <ul class="footer-services">
+      <li>Automatización de Procesos</li>
+      <li>Integración de Sistemas</li>
+      <li>IA & Asistentes Virtuales (chatbots)</li>
+      <li>CRM Automático</li>
+      <li>Email Marketing Automatizado</li>
+      <li>Reportes en Tiempo Real</li>
+    </ul>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-bottom-text">© 2026 AutoMake. Todos los derechos reservados.</span>
+    <span class="footer-bottom-mail">automakeventas@gmail.com</span>
+  </div>
+</footer>
+
+<!-- ═══ WHATSAPP FLOTANTE ═══ -->
+<a class="price-float" href="#precios" onclick="event.preventDefault();const el=document.querySelector('.price-card.featured');const top=el.getBoundingClientRect().top+window.pageYOffset-(window.innerHeight/2-el.offsetHeight/2);window.scrollTo({top:Math.max(0,top),behavior:'smooth'});" aria-label="Ver planes y precios">
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+  <span>Ver planes</span>
+</a>
+
+<button class="wa-float" onclick="openWhatsApp()" aria-label="Contactar por WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 0C7.2 0 0 7.2 0 16c0 2.8.7 5.5 2.1 7.9L0 32l8.3-2.2c2.3 1.3 4.9 1.9 7.7 1.9 8.8 0 16-7.2 16-16S24.8 0 16 0zm0 29.3c-2.5 0-4.9-.7-7-1.9l-.5-.3-5 1.3 1.3-4.8-.3-.5c-1.4-2.2-2.1-4.7-2.1-7.2C2.7 8.6 8.6 2.7 16 2.7S29.3 8.6 29.3 16 23.4 29.3 16 29.3zm7.3-9.9c-.4-.2-2.4-1.2-2.7-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.2-.4.3-.8.1-.4-.2-1.7-.6-3.2-2-1.2-1.1-2-2.4-2.2-2.8-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.7.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7-.1-.2-.9-2.2-1.3-3-.3-.8-.7-.7-.9-.7h-.8c-.3 0-.7.1-1.1.5-.4.4-1.5 1.4-1.5 3.5s1.5 4.1 1.7 4.3c.2.3 3 4.6 7.3 6.4 1 .4 1.8.7 2.4.9 1 .3 1.9.3 2.6.2.8-.1 2.4-1 2.8-1.9.3-.9.3-1.7.2-1.9-.1-.2-.3-.3-.7-.5z"/>
+  </svg>
+</button>
+
+<script>
+  /* ═══════════════════════════════════════════════
+     CONFIGURACIÓN — cambia tu número de WhatsApp aquí
+     Formato: código de país + número, SIN espacios, + ni guiones.
+     Ejemplo Colombia: 573001234567
+     ═══════════════════════════════════════════════ */
+  const WHATSAPP_NUM = '573052432221';
+
+  /* ── Botón principal: abre WhatsApp con mensaje pre-escrito ── */
+  function openWhatsApp() {
+    const mensaje =
+'Hola AutoMake 👋, vi su página web y quiero automatizar tareas de mi negocio con inteligencia artificial para ganar tiempo y ahorrar dinero. ¿Podemos agendar el diagnóstico gratuito?';
+
+    const url = 'https://wa.me/' + WHATSAPP_NUM + '?text=' + encodeURIComponent(mensaje);
+    window.open(url, '_blank');
+  }
+
+  /* ── Alternativa: correo (solo en el footer) ── */
+  function openMail() {
+    const asunto = 'Quiero automatizar mi negocio con AutoMake';
+
+    const cuerpo =
+'Hola equipo de AutoMake,\n\n' +
+'Vi su página web y me interesa conocer cómo la automatización con inteligencia artificial podría ayudar a mi negocio.\n\n' +
+'Actualmente dedicamos mucho tiempo a tareas repetitivas y me gustaría entender qué procesos podríamos automatizar para ganar tiempo y ahorrar dinero.\n\n' +
+'¿Podríamos agendar una conversación para el diagnóstico gratuito?\n\n' +
+'Mis datos:\n' +
+'• Nombre:\n' +
+'• Empresa:\n' +
+'• Teléfono / WhatsApp:\n\n' +
+'Quedo atento a su respuesta.\n\n' +
+'Saludos.';
+
+    const mailto = 'mailto:automakeventas@gmail.com'
+                 + '?subject=' + encodeURIComponent(asunto)
+                 + '&body='    + encodeURIComponent(cuerpo);
+
+    const gmail  = 'https://mail.google.com/mail/?view=cm&fs=1&to=automakeventas@gmail.com'
+                 + '&su='   + encodeURIComponent(asunto)
+                 + '&body=' + encodeURIComponent(cuerpo);
+
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (esMovil) {
+      // En celular abre la app de correo nativa (Gmail, Outlook, Mail, etc.)
+      window.location.href = mailto;
+    } else {
+      // En computador abre Gmail directamente en el navegador (confiable)
+      window.open(gmail, '_blank');
+    }
+  }
+
+  /* ── FAQ acordeón ── */
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  /* ── Scroll reveal ── */
+  const reveals = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => obs.observe(el));
+
+  /* Hero reveal inmediato */
+  document.querySelectorAll('.hero .reveal').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), 180 + i * 140);
+  });
+</script>
+
+</body>
+</html>
