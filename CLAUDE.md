@@ -12,7 +12,8 @@
 (uñas, masajes, peluquería). Un bot conversacional atiende WhatsApp/Telegram, agenda/cancela/reprograma
 citas, las sincroniza con Google Calendar y guarda todo en PostgreSQL.
 
-- **Negocio piloto / demo:** CH Salon Sabaneta
+- **Negocio activo:** Maryo Nails (Telegram). CH Salon Sabaneta (WhatsApp) quedó **descontinuado**
+  el 2026-07-10: sus tablas de datos se borraron y su workflow está inactivo y roto (ver sección 7).
 - **Dueño / operador:** Kevin (correo: automakeventas@gmail.com)
 - **WhatsApp de ventas:** 573206048017
 - **Modelo de negocio:** suscripción mensual en USD (protección ante el peso colombiano).
@@ -83,15 +84,27 @@ Solo nginx escucha en 80/443. Nunca abrir 5678, 8080, 5432 ni 8090 al exterior.
 - **DB:** `n8n` · **Usuario:** `n8n` · **Password:** ver `/root/n8n/.env` (variable `POSTGRES_PASSWORD`)
 - Acceso rápido: `docker exec -it n8n-postgres-1 psql -U n8n -d n8n`
 
-**Tablas de la aplicación:**
+**Patrón desde 2026-07-10: cada negocio tiene sus propias tablas, con sufijo `_<slug_negocio>`.**
+Nunca se comparten tablas de citas/chats entre negocios distintos (antes sí se compartían con
+CH Salon y causaba bugs de disponibilidad cruzada — ver sección 15 para el proceso al agregar uno).
+
+**Tablas de Maryo Nails (único negocio activo hoy):**
 
 | Tabla | Descripción |
 |-------|-------------|
-| `citas_ch_salon` | id, chat_id, nombre, fecha, hora, estado, notas, calendar_event_id, estilista, creado_en |
-| `usuarios_ch_salon` | id, chat_id (UNIQUE), nombre, creado_en, ultima_interaccion |
-| `chats_ch_salon` | id, session_id, message (JSONB), creado_en — memoria del bot, se limpia cada 15 días |
-| `estilistas_ch_salon` | id, chat_id (UNIQUE), nombre |
-| `estadisticas_mensuales` | id, mes, chat_id, total_mensajes, total_citas_agendadas, total_citas_canceladas, total_citas_reprogramadas, creado_en |
+| `citas_maryo_nails` | id, chat_id, nombre, fecha, hora, estado, notas, calendar_event_id, estilista, reprogramaciones, creado_en |
+| `chats_maryo_nails` | id, session_id, message (JSONB), creado_en — memoria del AI Agent, la gestiona el nodo Postgres Chat Memory de n8n directamente, no tocar su esquema |
+| `reporte_semanal_maryo_nails` | id, semana_inicio, semana_fin, total_clientes, creado_en — histórico semanal, lo llena el workflow "Reporte semanal Maryo Nails" |
+
+**Tablas compartidas/legacy (no específicas de un negocio):**
+
+| Tabla | Descripción |
+|-------|-------------|
+| `usuarios_ch_salon` | id, chat_id (UNIQUE), nombre, creado_en, ultima_interaccion — pese al nombre, hoy la usa `registrar_usuario` de Maryo Nails; se dejó así a propósito, no separada |
+| `estadisticas_mensuales` | id, mes, chat_id, total_mensajes, total_citas_agendadas, total_citas_canceladas, total_citas_reprogramadas, creado_en — desactualizada/no usada activamente, reemplazada en la práctica por `reporte_semanal_<slug>` por negocio |
+
+⚠️ `citas_ch_salon`, `chats_ch_salon` y `estilistas_ch_salon` **ya no existen** (se borraron el
+2026-07-10 al descontinuar CH Salon). Si ves un workflow que las referencia, está roto.
 
 ---
 
@@ -109,43 +122,45 @@ Solo nginx escucha en 80/443. Nunca abrir 5678, 8080, 5432 ni 8090 al exterior.
 
 ## 7. n8n — workflows
 
-| Workflow | Estado | Función |
-|----------|--------|---------|
-| Automatizacion agendamiento de citas | ACTIVO | Workflow principal del bot |
-| Recordatorio de citas | Activo | Recordatorio diario 2pm, 24h antes |
-| Manejador de errores | Activo | Notifica errores por Telegram al admin |
-| Verificacion de webhook | Inactivo | Era para Meta WhatsApp API, ya no se usa |
+| Workflow | id | Estado | Función |
+|----------|----|--------|---------|
+| Automatizacion agendamiento de citas maryo nails | `i55fbefDDTtZFNAc` | ACTIVO | Bot de Maryo Nails (Telegram) |
+| Recordatorio de citas | `YBIabR6F1zoozWiu` | Activo | Recordatorio diario 2pm Bogotá, 24h antes, apunta a `citas_maryo_nails` |
+| Reporte semanal Maryo Nails | `QB0uJHiee5zWeGNl` | **Inactivo** — activar desde la UI | Lunes 8am, cuenta clientes distintos que escribieron en 7 días, manda por Telegram |
+| Manejador de errores | `ZGbRFGQBBDqgueP8` | Activo | Notifica errores por Telegram al admin (chat_id `6537900397`) |
+| Automatizacion agendamiento de citas whatsapp | `eWY87ZVqvZE9LvTq` | Inactivo, **roto** | Era CH Salon; referencia tablas `_ch_salon` que ya no existen |
+| Automatizacion agendamiento de citas copy copy | `ohpItrrXE9xF0Dah` | Inactivo | Copia vieja, sin usar |
+| Verificacion de webhook | — | Inactivo | Era para Meta WhatsApp API, ya no se usa |
 
-### Estructura del workflow principal
+### Estructura del workflow de Maryo Nails
 ```
-Webhook POST (path: whatsapp)
+Telegram Trigger
   → Selector de tipo de mensaje (Code JS)
-  → Clasificador de input (Rules)
-  → ramas: audio / texto / imagen / documento
+  → Clasificador de input (Switch): audio / texto / imagen / documento
      · Audio: Obtener archivo → Descargar → Whisper (whisper-1)
   → Merge
   → Code JS (genera fechaHoy / fechaManana, zona America/Bogota)
   → AI Agent
-  → HTTP Request (envía respuesta por Evolution API)
+  → Send a text message (Telegram)
 ```
 
 ### AI Agent — herramientas conectadas
 - **Modelo:** OpenAI GPT-4.1 mini
-- **Memoria:** Postgres Chat Memory → tabla `chats_ch_salon`, session_id = remoteJid de WhatsApp
-- **Google Calendar:** crear / eliminar / actualizar eventos
-- **Postgres tools:** verificar disponibilidad · consultar citas activas · guardar cita (con calendar_event_id) · cancelar · reprogramar · registrar usuario
+- **Memoria:** Postgres Chat Memory → tabla `chats_maryo_nails`, session_id = chat_id de Telegram
+- **Google Calendar:** crear / eliminar / actualizar eventos (credencial ligada a `maryonails20@gmail.com`) — verificado funcionando 2026-07-09
+- **Postgres tools:** verificar disponibilidad · consultar citas activas · guardar cita (con calendar_event_id, en `citas_maryo_nails`) · cancelar · reprogramar · registrar usuario (en `usuarios_ch_salon`, ver sección 5)
 
-### Lógica del system prompt (Sofía, asistente de CH Salon Sabaneta)
-- Horario: Lunes a sábado, 9am-12pm y 1pm-5pm. Cada cita dura 1 hora.
-- Servicios: Corte, Tinte, Manicure, Pedicure, Alisado, Peinados, Tratamientos.
+### Lógica del system prompt (Sofía, asistente de Maryo Nails)
+- Horario: Lunes a sábado, 9am-5pm, última entrada 4pm. Cada cita dura 1 hora.
+- Servicios: Corte, Tinte, Manicure, Pedicure, Alisado, Peinados, Tratamientos capilares.
 - **Agendar:** verificar disponibilidad → confirmar → crear evento en Google Calendar →
   guardar en Postgres con el calendar_event_id devuelto → registrar usuario.
 - **Cancelar:** UPDATE estado en Postgres RETURNING calendar_event_id → eliminar evento en Google Calendar.
 - **Reprogramar:** UPDATE fecha/hora en Postgres RETURNING calendar_event_id → actualizar evento en Google Calendar.
 - Zona horaria: America/Bogota (UTC-5). Formato fecha ISO: `2026-06-17T09:00:00-05:00`.
-- Formato de horas: 1pm=13:00, 2pm=14:00, 3pm=15:00, 4pm=16:00, 5pm=17:00. NUNCA confundir AM/PM.
+- Formato de horas: 9am=09 ... 4pm=16. NUNCA confundir AM/PM.
 
-### Envío de respuestas (HTTP Request a Evolution)
+### Envío de respuestas (CH Salon / WhatsApp, workflow roto — referencia histórica)
 ```
 POST https://automake.fyi/evolution/message/sendText/automake
 Header: apikey: <ver EVOLUTION_API_KEY en /root/evolution/.env>
@@ -288,33 +303,63 @@ systemctl restart nginx
 ## 14. ESTADO ACTUAL Y PENDIENTES (orden de prioridad)
 
 ### 🔴 Problemas críticos a resolver
-1. **WhatsApp desconectado** — instancia `automake` en estado `close`. Reconectar escaneando QR
-   (vía Postman o navegador). Ver sección 8 para el procedimiento y el tema del bloqueo de números.
-   *Punto crítico:* el cliente quiere usar WhatsApp Business (catálogo, servicios, perfil de empresa).
-2. **Google Calendar no agenda** — el bot no está creando eventos. Diagnosticar:
-   - Verificar que la credencial Google Calendar OAuth2 esté reconectada (se desconecta tras migración).
-   - Abrir el AI Agent → pestaña Logs → intentar agendar → ver si llama al tool "Crea el evento" y qué error da.
-   - Si llama y falla = problema de credencial/permisos. Si no llama = system prompt o tool desconectado.
+1. **WhatsApp descontinuado** — CH Salon (el negocio que usaba WhatsApp/Evolution) se dio de baja el
+   2026-07-10. Si en el futuro se retoma WhatsApp para un cliente nuevo, seguir el proceso de la
+   sección 15 en vez de reactivar el workflow viejo (sus tablas ya no existen).
+2. ~~Google Calendar no agenda~~ — **resuelto/verificado 2026-07-09.** El workflow de Maryo Nails
+   crea el evento y guarda el `calendar_event_id` real en Postgres correctamente.
 3. **Whisper no funciona** — error: `Project does not have access to model whisper-1`.
    Solución: en platform.openai.com, usar una API key del proyecto "Default" (acceso a todos los modelos)
    o habilitar whisper-1 en los límites del proyecto actual. Verificar también saldo/método de pago.
 
 ### 🟡 Mejoras pendientes
 4. **SSH solo con claves** — ver instrucciones en sección 9 (Pendiente de seguridad). Hasta que no se configure una clave SSH, el servidor acepta autenticación por contraseña.
-5. **Verificar disponibilidad antes de agendar** — agregar tool Postgres:
-   `SELECT COUNT(*) as ocupado FROM citas_ch_salon WHERE fecha=X AND hora=Y AND estado='activa'`
-   y añadir al system prompt que verifique antes de confirmar (evita citas duplicadas a la misma hora).
+5. ~~Verificar disponibilidad antes de agendar~~ — **hecho.** El tool `verificar_disponibilidad` ya
+   existe en el workflow de Maryo Nails y el system prompt lo usa antes de confirmar.
 6. **Verificar Adminer** — detenido intencionalmente (seguridad). Ver sección 9 para encenderlo cuando se necesite.
+7. **Activar "Reporte semanal Maryo Nails"** — quedó creado pero inactivo (ver sección 7), falta un
+   click en la UI de n8n.
 
 ### 🟢 Negocio
-7. **Primer cliente piloto** — salón de uñas (contacto cercano). Estrategia: mostrar el demo con
-   **Telegram primero** (ya funciona, sin bloqueos), convencer al dueño, y SOLO después decidir cómo
-   conectar WhatsApp. No tocar el WhatsApp Business del salón hasta tener todo sólido.
-   Segundo prospecto: salón de masajes.
+8. **Maryo Nails** es hoy el único cliente activo (piloto/demo vía Telegram). Segundo prospecto:
+   salón de masajes — usar el proceso de la sección 15 para darlo de alta con sus propias tablas.
 
 ---
 
-## 15. Reglas de trabajo para Claude en este servidor
+## 15. Proceso para agregar un nuevo cliente/negocio
+
+Desde 2026-07-10 cada negocio tiene sus **propias tablas** (patrón `_<slug_negocio>`, ver sección 5)
+y su **propio workflow** de agendamiento — nunca comparten tablas de citas/chats entre sí (compartirlas
+causó un bug real: `verificar_disponibilidad` bloqueaba horarios entre negocios distintos).
+
+1. **Backup primero** (sección 11): `docker exec n8n-postgres-1 pg_dump -U n8n n8n > ~/backups/manual_pre_<slug>_$(date +%Y%m%d_%H%M).sql`
+2. Elegir un `slug` corto en minúsculas para el negocio (ej. `maryo_nails`, `salon_masajes`).
+3. Crear sus tablas dedicadas en Postgres:
+   - `citas_<slug>` — mismas columnas que `citas_maryo_nails` (sección 5).
+   - `chats_<slug>` — mismas columnas que `chats_maryo_nails`. No le agregues columnas propias: la
+     escribe directo el nodo Postgres Chat Memory de n8n y una columna NOT NULL extra rompe sus inserts.
+   - `reporte_semanal_<slug>` — si el cliente quiere el reporte de valor, mismas columnas que
+     `reporte_semanal_maryo_nails`.
+4. En n8n, duplicar el workflow de un cliente existente (ej. "Automatizacion agendamiento de citas
+   maryo nails", id `i55fbefDDTtZFNAc`) y ajustar:
+   - Trigger y credencial del canal (Telegram Trigger + credencial de bot, o Webhook + Evolution API si es WhatsApp).
+   - Credencial de Google Calendar del nuevo cliente.
+   - Las queries de `guardar_cita`, `verificar_disponibilidad`, `consultar_citas_activas`,
+     `cancelar_cita`, `reprogramar_cita` → apuntar a `citas_<slug>`.
+   - `tableName`/`sessionKey` del nodo Postgres Chat Memory → `chats_<slug>`.
+   - System prompt del AI Agent: nombre del negocio, horario, servicios.
+5. Duplicar "Recordatorio de citas" apuntando a `citas_<slug>` y al chat_id del admin de ese negocio.
+6. Si aplica, duplicar "Reporte semanal Maryo Nails" apuntando a `chats_<slug>` / `reporte_semanal_<slug>`,
+   y **activarlo manualmente desde la UI** de n8n (un workflow importado/creado por script queda
+   inactivo; activarlo por base de datos no lo registra en el scheduler del proceso ya corriendo).
+7. Probar de punta a punta: agendar, cancelar, reprogramar, y forzar una ejecución manual del
+   recordatorio desde la UI.
+8. Actualizar este archivo: agregar el negocio a la sección 1, sus tablas a la sección 5, y su
+   workflow a la tabla de la sección 7.
+
+---
+
+## 16. Reglas de trabajo para Claude en este servidor
 
 - **Es producción.** Antes de cualquier cambio que toque datos (DB, migración, borrado), hacer backup.
 - **No exponer puertos** de servicio a internet. Todo pasa por nginx.
