@@ -5,10 +5,10 @@ services:
     ports:
       - "127.0.0.1:5678:5678"
     environment:
-      - N8N_HOST=automake.fyi
+      - N8N_HOST=example.com
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
-      - WEBHOOK_URL=https://automake.fyi/
+      - WEBHOOK_URL=https://example.com/
       - N8N_SECURE_COOKIE=true
       - GENERIC_TIMEZONE=America/Bogota
       - N8N_CONCURRENCY_PRODUCTION_LIMIT=5

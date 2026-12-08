@@ -1,6 +1,10 @@
-# Secrets — NUNCA subir al repo
+# Secrets
 .env
 *.env
+.env.*
+*.env.*
+!.env.example
+!*.env.example
 
 # Backups y temporales
 *.sql
